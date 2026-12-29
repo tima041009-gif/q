@@ -57,13 +57,25 @@ details{margin:8px 0}summary{cursor:pointer;padding:8px}
 .clean header,.clean .side,.clean main>.row,.clean .hint{display:none}.clean #cb{display:flex}
 .clean main{padding-top:64px}.clean .tile{min-height:calc((100vh - 280px)/6)}
 .clean.qr .side{display:flex}.peek{background:#ffd23f;color:#160a3a;border-radius:14px;padding:10px 18px;margin:12px auto;width:fit-content;font-size:24px}
+
+html{background:#160a3a}body{background:none!important;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 50% 30%,#6a2fd6 0,#32127a 40%,#130830 80%)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;background-image:radial-gradient(#ffffff2e 2px,transparent 3px);background-size:46px 46px;-webkit-mask:linear-gradient(transparent 40%,#000)}
+header{justify-content:flex-end;padding:14px 20px}header button{border-radius:99px;font-size:15px}
+.home{min-height:calc(100vh - 110px);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6vh}
+.home .logo{margin:0;padding:3vh 6vw;font-size:clamp(34px,7vw,104px);background:linear-gradient(#3b1592,#1b0a52);border:10px dotted #fff3a8;outline:8px solid var(--pink);border-radius:40px;box-shadow:0 0 70px #ff4d8d99,0 18px 0 8px #0b0424}
+.home .cards{width:min(1100px,100%);margin:0;gap:34px}
+.card{border:5px solid #fff;border-radius:40px;padding:5vh 18px;font-size:clamp(64px,11vh,110px);box-shadow:0 14px 0 #0b0424}.card b{font-size:clamp(20px,2vw,30px)}
+.card:nth-child(1){background:linear-gradient(#ff6fa5,#e0246c)}.card:nth-child(2){background:linear-gradient(#ffb52e,#e76a00)}.card:nth-child(3){background:linear-gradient(#28c8f5,#1565d8)}
+.card:hover{transform:translateY(-10px) rotate(-1.5deg);border-color:#fff3a8}.card span{text-shadow:0 2px 3px #0008}
+.hint{box-shadow:0 6px 0 #0b0424}.tile{border-color:#8ea0ff}.tile:hover{box-shadow:0 0 30px var(--gold)}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800&family=Unbounded:wght@600;800&display=swap">
 </head>
 <body>
 <header class="flex flex-wrap"></header>
 <main></main>
-<div id="cb"><button onclick="document.body.classList.toggle('qr')">📱 QR</button><button onclick="results()">🏆 Итоги</button><button onclick="play(false)">✖ Выйти</button></div>
+<div id="cb"><button onclick="full()">⛶ Экран</button><button onclick="document.body.classList.toggle('qr')">📱 QR</button><button onclick="results()">🏆 Итоги</button><button onclick="play(false)">✖ Выйти</button></div>
 <div id="modal"></div>
 <div id="players" hidden></div>
 <script>
@@ -84,7 +96,8 @@ let ac;
 function confetti(){for(let i=0;i<70;i++){const e=document.createElement('i');e.className='fx';e.style.cssText=`left:${Math.random()*100}vw;background:hsl(${Math.random()*360} 90% 60%);animation-delay:${Math.random()*.4}s`;document.body.append(e);setTimeout(()=>e.remove(),2600)}}
 function play(on){document.body.classList.toggle('clean',on);document.body.classList.remove('qr');if(on)document.documentElement.requestFullscreen?.().catch(()=>{});else if(document.fullscreenElement)document.exitFullscreen()}
 function peek(){if(!G.q)return;G.q.peek=!G.q.peek;ctl()}
-function home(){$('main').innerHTML=`<h1 class="logo">Своя игра</h1><p class="hint">Выберите, что хотите сделать</p><div class="cards">${[['game','🎮','Играть','Этот экран увидят все'],['edit','✏️','Свои вопросы','Придумать темы и вопросы'],['remote','📱','Я игрок','Подключиться по коду']].map(([m,i,n,d])=>`<button class="card" onclick="go('${m}')">${i}<b>${n}</b><span>${d}</span></button>`).join('')}</div>`}
+function full(){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen?.().catch(()=>{})}
+function home(){$('main').innerHTML=`<div class="home"><h1 class="logo">Своя игра</h1><div class="cards">${[['game','🎮','Играть','Этот экран увидят все'],['edit','✏️','Свои вопросы','Придумать темы и вопросы'],['remote','📱','Я игрок','Подключиться по коду']].map(([m,i,n,d])=>`<button class="card" onclick="go('${m}')">${i}<b>${n}</b><span>${d}</span></button>`).join('')}</div></div>`}
 function results(){const l=[...G.players].sort((a,b)=>b.score-a.score);$('#modal').innerHTML=`<div class="modal"><h1 class="logo">Итоги</h1>${l.map((p,i)=>`<p class="big">${['🥇','🥈','🥉'][i]||i+1} ${esc(p.av)} ${esc(p.name)}: ${p.score}</p>`).join('')||'<p class="big">Пока нет игроков</p>'}<button onclick="$('#modal').innerHTML=''">Вернуться к игре</button></div>`;confetti()}
 function snd(kind){if(kind==='ok')confetti();if(muted)return;try{ac=ac||new AudioContext();ac.resume();
 const seq={buzz:[880,1320],ok:[523,659,784,1047],no:[220,160],end:[400,300,200],round:[392,523,659,784,659,784]}[kind];
@@ -252,7 +265,7 @@ function join(){const code=$('#code').value.trim().toUpperCase(),name=$('#name')
 
 /* ---------- Запуск ---------- */
 function render(){$('#modal').innerHTML='';$('#players').hidden=mode!=='game';document.body.style.paddingBottom=mode==='game'?'130px':'0';
- $('header').innerHTML=mode==='remote'&&location.hash.includes('join=')?'':`${[['home','🏠 Главная'],['game','🎮 Играть'],['edit','✏️ Вопросы']].map(([m,n])=>`<button class="${m===mode?'pri':''}" onclick="go('${m}')">${n}</button>`).join('')}<button onclick="muted=!muted;render()">${muted?'🔇 Звук выключен':'🔊 Звук включён'}</button>`;
+ $('header').innerHTML=mode==='remote'&&location.hash.includes('join=')?'':`${[['home','🏠 Главная'],['game','🎮 Играть'],['edit','✏️ Вопросы']].map(([m,n])=>`<button class="${m===mode?'pri':''}" onclick="go('${m}')">${n}</button>`).join('')}<button onclick="muted=!muted;render()">${muted?'🔇 Звук выключен':'🔊 Звук включён'}</button><button class="pri" onclick="full()">⛶ На весь экран</button>`;
  if(mode==='home')home();else if(mode==='edit')editor();else if(mode==='remote')remote();else{host();game();if(G.q)drawQ()}}
 function go(m){if(m!=='game')play(false);if((m==='remote')!==(mode==='remote')){peer?.destroy();peer=null;conns={};netErr=''}mode=m;render()}
 document.addEventListener('keydown',e=>{if(mode!=='game'||!G.q||/INPUT|TEXTAREA|SELECT|AUDIO|VIDEO/.test(e.target.tagName))return;
